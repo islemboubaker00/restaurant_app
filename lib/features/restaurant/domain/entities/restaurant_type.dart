@@ -1,0 +1,4 @@
+enum RestaurantType {
+  FASTFOOD,
+  RESTAURANT
+}

@@ -1,0 +1,7 @@
+enum OrderStatus {
+  PENDING,
+  ACCEPTED,
+  PREPARED,
+  DELIVERED,
+  CANCELLED
+}

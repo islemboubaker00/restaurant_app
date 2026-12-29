@@ -1,0 +1,1 @@
+enum Role { GUEST, CUSTOMER, RESTAURANT, ADMIN }
