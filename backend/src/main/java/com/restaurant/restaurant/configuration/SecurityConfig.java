@@ -203,6 +203,11 @@ public class SecurityConfig {
 
 
                         // USERS
+                        // The full user list has emails and phone numbers: admin only
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/users"
+                        ).hasRole("ADMIN")
 
 
                         .requestMatchers(

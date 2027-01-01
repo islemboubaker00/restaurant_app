@@ -30,6 +30,7 @@ public class UserModel {
 
     @Column(unique = true)
     private String userName;
+    @Column(unique = true)
     private String email;
     private String password;
     private String phoneNumber;

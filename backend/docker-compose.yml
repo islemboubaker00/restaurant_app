@@ -1,3 +1,6 @@
+# Fixed name: keeps using the same database volume from any folder
+name: restaurant
+
 services:
   db:
     container_name: restaurant-container
@@ -7,7 +10,7 @@ services:
       POSTGRES_USER: islem
       POSTGRES_PASSWORD: password
     ports:
-      - "5332:5432"
+      - "127.0.0.1:5332:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     

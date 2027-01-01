@@ -233,6 +233,15 @@ public class UserServiceImpl implements UserService {
                         )
                 );
 
+        // Two users with the same email would break login for both
+        if (!userRequest.email().equals(user.getEmail())
+                && userRepository.existsByEmail(userRequest.email())) {
+            throw new UserAlreadyExistsException(
+                    "User already exists with email: "
+                            + userRequest.email()
+            );
+        }
+
         user.setUserName(userRequest.username());
         user.setEmail(userRequest.email());
         user.setPassword(passwordEncoder.encode(userRequest.password()));
