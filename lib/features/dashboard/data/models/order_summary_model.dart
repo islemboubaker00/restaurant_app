@@ -12,15 +12,15 @@ class OrderSummaryModel extends OrderSummary{
   });
   factory OrderSummaryModel.fromJson(Map<String,dynamic> json){
     return OrderSummaryModel(
-        orderId: json['orderId'],
+        orderId: json['id'],
         restaurantId: json['restaurantId'],
         restaurantName: json['restaurantName'],
         orderStatus: OrderStatus.values.firstWhere(
             (orderStatus) => orderStatus.name.toLowerCase() == json['orderStatus'].toLowerCase(),
           orElse: () => OrderStatus.PENDING
         ),
-        totalPrice: json['totalPrice'],
-        createdAt: json['createdAt']
+        totalPrice: (json['totalPrice'] as num).toDouble(),
+        createdAt: DateTime.parse(json['createdAt'])
     );
   }
 }

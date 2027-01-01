@@ -1,4 +1,3 @@
-import 'dart:ffi';
 
 import 'package:equatable/equatable.dart';
 
@@ -6,14 +5,14 @@ import 'order_item.dart';
 import 'order_status.dart';
 
 class OrderEntity extends Equatable {
-  final Long orderId;
+  final int orderId;
   final List<OrderItem> orderItems;
-  final Long restaurantId;
+  final int restaurantId;
   final String restaurantName;
   final DateTime updatedAt;
   final String description;
   final OrderStatus orderStatus;
-  final int totalPrice;
+  final double totalPrice;
 
   const OrderEntity({
     required this.orderId,

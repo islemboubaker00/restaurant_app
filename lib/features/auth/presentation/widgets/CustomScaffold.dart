@@ -20,10 +20,7 @@ class CustomScaffold extends StatelessWidget {
             width: double.infinity,
             height: double.infinity,
           ),
-          SafeArea(
-            bottom: false,
-            child: child!
-          )
+          SafeArea(bottom: false, child: child!),
         ],
       ),
     );

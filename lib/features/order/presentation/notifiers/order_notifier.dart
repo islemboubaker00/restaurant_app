@@ -94,7 +94,9 @@ class OrderNotifier extends AsyncNotifier<OrderEntity?>{
     result.fold(
             (failure){
           state = AsyncError(failure, StackTrace.current);
-        }, (_){});
+        }, (_){
+          state = const AsyncData(null);
+        });
   }
 
   Future<void> deleteOrderItem(int orderItemId)async{
@@ -106,6 +108,8 @@ class OrderNotifier extends AsyncNotifier<OrderEntity?>{
     result.fold(
             (failure){
           state = AsyncError(failure, StackTrace.current);
-        }, (_){});
+        }, (_){
+          state = const AsyncData(null);
+        });
   }
 }

@@ -13,7 +13,7 @@ class ListRestaurantNotifier extends AsyncNotifier<List<Restaurant>> {
 
     return result.fold(
       (failure) {
-        throw Exception(failure.toString());
+        throw failure;
       },
       (restaurants) {
         return restaurants;

@@ -28,8 +28,8 @@ class RestaurantModel extends Restaurant {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'username': name,
-      'restaurantType': restaurantType,
+      'name': name,
+      'restaurantType': restaurantType.name,
       'address': address,
       'phoneNumber': phoneNumber,
       'email': email,

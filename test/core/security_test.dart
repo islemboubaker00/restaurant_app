@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reestaurant_app/core/config/app_config.dart';
-import 'package:reestaurant_app/core/navigation/app_router.dart';
+import 'package:reestaurant_app/core/navigation/app_routes.dart';
 
 void main() {
   group('validateBaseUrl', () {
@@ -39,11 +39,11 @@ void main() {
 
   test('protected locations include nested routes only', () {
     expect(isProtectedLocation('/profile'), isTrue);
-    expect(isProtectedLocation('/profile/userReservation/3'), isTrue);
-    expect(
-      isProtectedLocation('/home/restaurantDetails/createOrder'),
-      isTrue,
-    );
+    expect(isProtectedLocation('/profile/reservation/3'), isTrue);
+    expect(isProtectedLocation('/home/restaurant/3/order'), isTrue);
+    expect(isProtectedLocation('/home/restaurant/3/reserve'), isTrue);
+    expect(isProtectedLocation('/partner/menu'), isTrue);
+    expect(isProtectedLocation('/home/restaurant/3'), isFalse);
     expect(isProtectedLocation('/home'), isFalse);
     expect(isProtectedLocation('/login'), isFalse);
   });

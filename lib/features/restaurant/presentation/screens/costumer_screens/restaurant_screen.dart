@@ -1,254 +1,207 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:reestaurant_app/core/theme/colors.dart';
-import 'package:reestaurant_app/features/menu/domain/entities/menu_category.dart';
-
+import 'package:reestaurant_app/core/utils/formatters.dart';
+import 'package:reestaurant_app/features/dashboard/presentation/widgets/favorite_button.dart';
 import 'package:reestaurant_app/features/menu/presentation/providers/menu_category_providers.dart';
+import 'package:reestaurant_app/features/menu/presentation/widgets/menu_category_tile.dart';
 import 'package:reestaurant_app/features/restaurant/domain/entities/restaurant.dart';
+import 'package:reestaurant_app/features/restaurant/presentation/providers/restaurant_by_id_provider.dart';
+import 'package:reestaurant_app/features/reusable_widgets/app_card.dart';
+import 'package:reestaurant_app/features/reusable_widgets/feedback.dart';
+import 'package:reestaurant_app/features/reusable_widgets/restaurant_image.dart';
 
-//page el restaurant elli faha details
-
+/// Restaurant details and menu, with buttons to book a table or order.
 class RestaurantScreen extends ConsumerWidget {
-  final Restaurant restaurant;
+  final int restaurantId;
 
-  const RestaurantScreen({super.key, required this.restaurant});
+  const RestaurantScreen({super.key, required this.restaurantId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final menuAsync = ref.watch(listMenuCategoryProvider);
-
-    return menuAsync.when(
-      data: (List<MenuCategory> categories) {
-        return RefreshIndicator(
-          onRefresh: () async {
-            return await ref.refresh(listMenuCategoryProvider.future);
-          },
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              // Restaurant header
-              SliverAppBar(
-                expandedHeight: 250,
-                pinned: true,
-                backgroundColor: seatlyBrown,
-                foregroundColor: Colors.white,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    color: seatlyBrown,
-                    child: Center(
-                      child: Container(
-                        height: 130,
-                        width: double.infinity,
-                        color: seatlyCream,
-                        child:
-                            restaurant.imageUrl != null &&
-                                restaurant.imageUrl!.isNotEmpty
-                            ? Image.network(
-                                restaurant.imageUrl!,
-                                width: double.infinity,
-                                height: 130,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return const Center(
-                                    child: Icon(
-                                      Icons.restaurant,
-                                      size: 42,
-                                      color: seatlyBrown,
-                                    ),
-                                  );
-                                },
-                                loadingBuilder:
-                                    (context, child, loadingProgress) {
-                                      if (loadingProgress == null) {
-                                        return child;
-                                      }
-
-                                      return const Center(
-                                        child: CircularProgressIndicator(
-                                          color: seatlyOrange,
-                                          strokeWidth: 2,
-                                        ),
-                                      );
-                                    },
-                              )
-                            : const Center(
-                                child: Icon(
-                                  Icons.restaurant,
-                                  size: 42,
-                                  color: seatlyBrown,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Restaurant information
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        restaurant.name,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: seatlyBrown,
-                            ),
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on, color: seatlyOrange),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              restaurant.address,
-                              style: const TextStyle(
-                                color: seatlyBrown,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      const Row(
-                        children: [
-                          Icon(Icons.restaurant_menu, color: seatlyOrange),
-                          SizedBox(width: 8),
-                          Text(
-                            'Restaurant Menu',
-                            style: TextStyle(color: seatlyBrown, fontSize: 16),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 24),
-
-                      Text(
-                        'Menu Categories',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: seatlyBrown,
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Menu categories with expandable items
-              SliverToBoxAdapter(
-                child: categories.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(
-                          child: Text('No menu categories available'),
-                        ),
-                      )
-                    : Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Column(
-                          children: categories.map((category) {
-                            return Card(
-                              color: seatlyCream,
-                              elevation: 2,
-                              margin: const EdgeInsets.only(bottom: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: ExpansionTile(
-                                leading: Container(
-                                  width: 50,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    color: seatlyOrange.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: const Icon(
-                                    Icons.restaurant_menu,
-                                    color: seatlyOrange,
-                                  ),
-                                ),
-                                title: Text(
-                                  category.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: seatlyBrown,
-                                  ),
-                                ),
-                                children: category.menuItems.map((item) {
-                                  return Card(
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 4,
-                                    ),
-                                    child: ListTile(
-                                      title: Text(item.name),
-                                      trailing: IconButton(
-                                        onPressed: () {},
-                                        icon: const Icon(
-                                          Icons.add_circle_outline,
-                                        ),
-                                        color: seatlyOrange,
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-              ),
-
-              // Bottom spacing
-              const SliverToBoxAdapter(child: SizedBox(height: 100)),
-            ],
-          ),
-        );
-      },
-
-      // Error state
-      error: (error, stackTrace) {
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline, color: Colors.red, size: 40),
-                const SizedBox(height: 12),
-                Text('Error: $error', textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () {
-                    ref.invalidate(listMenuCategoryProvider);
-                  },
-                  child: const Text('Retry'),
-                ),
-              ],
+    return ref
+        .watch(restaurantByIdProvider(restaurantId))
+        .when(
+          loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),
+          error: (error, _) => Scaffold(
+            appBar: AppBar(),
+            body: ErrorView(
+              error: error,
+              message: 'We could not load this restaurant. Please try again.',
+              onRetry: () =>
+                  ref.invalidate(restaurantByIdProvider(restaurantId)),
             ),
           ),
+          data: (restaurant) => _RestaurantDetails(restaurant: restaurant),
         );
-      },
+  }
+}
 
-      // Loading state
-      loading: () {
-        return const Center(
-          child: CircularProgressIndicator(color: seatlyOrange),
-        );
-      },
+class _RestaurantDetails extends ConsumerWidget {
+  final Restaurant restaurant;
+
+  const _RestaurantDetails({required this.restaurant});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final path = GoRouterState.of(context).uri.path;
+
+    return Scaffold(
+      body: RefreshIndicator(
+        color: seatlyOrange,
+        onRefresh: () async {
+          ref.invalidate(listMenuCategoryProvider(restaurant.id));
+          // The menu section shows the error, if there is one.
+          await ref
+              .read(listMenuCategoryProvider(restaurant.id).future)
+              .then((_) {}, onError: (_) {});
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 230,
+              pinned: true,
+              backgroundColor: seatlyBrown,
+              foregroundColor: seatlyWhite,
+              actions: [
+                FavoriteButton(restaurantId: restaurant.id),
+                const SizedBox(width: 8),
+              ],
+              flexibleSpace: FlexibleSpaceBar(
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    RestaurantImage(
+                      imageUrl: restaurant.imageUrl,
+                      iconSize: 72,
+                    ),
+                    // Keeps the back button readable over any photo.
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.center,
+                          colors: [Color(0xB3491305), Colors.transparent],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverList.list(
+                children: [
+                  Text(
+                    restaurant.name,
+                    style: Theme.of(context).textTheme.headlineLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: StatusChip(
+                      label: formatRestaurantType(restaurant.restaurantType),
+                      color: seatlyBrown,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AppCard(
+                    child: Column(
+                      children: [
+                        DetailRow(
+                          icon: Icons.location_on_outlined,
+                          label: 'Address',
+                          value: restaurant.address,
+                        ),
+                        DetailRow(
+                          icon: Icons.phone_outlined,
+                          label: 'Phone number',
+                          value: restaurant.phoneNumber,
+                        ),
+                        DetailRow(
+                          icon: Icons.mail_outline,
+                          label: 'Email',
+                          value: restaurant.email,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  const SectionTitle('Menu'),
+                  const SizedBox(height: 12),
+                  ...ref
+                      .watch(listMenuCategoryProvider(restaurant.id))
+                      .when(
+                        loading: () => const [LoadingView()],
+                        error: (error, _) => [
+                          ErrorView(
+                            error: error,
+                            message:
+                                'We could not load the menu. Please try again.',
+                            onRetry: () =>
+                                ref.invalidate(listMenuCategoryProvider(restaurant.id)),
+                          ),
+                        ],
+                        data: (categories) => categories.isEmpty
+                            ? const [
+                                StateMessage(
+                                  icon: Icons.menu_book_outlined,
+                                  title: 'No menu yet',
+                                  message: 'The menu has not been added yet.',
+                                ),
+                              ]
+                            : [
+                                for (final category in categories)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: MenuCategoryTile(category: category),
+                                  ),
+                              ],
+                      ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        color: seatlyWhite,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => context.go('$path/order'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 52),
+                    foregroundColor: seatlyBrown,
+                    side: const BorderSide(color: seatlyBrown),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: const Text('Order food'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () => context.go('$path/reserve'),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 52),
+                  ),
+                  child: const Text('Book a table'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

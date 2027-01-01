@@ -48,6 +48,7 @@ class RestaurantNotifier extends AsyncNotifier<Restaurant?>{
       String address,
       String phoneNumber,
       String email,
+      String? imageUrl,
       )async{
     state = const AsyncLoading();
     final updateRestaurant= ref.read(updateRestaurantProvider);
@@ -58,7 +59,8 @@ class RestaurantNotifier extends AsyncNotifier<Restaurant?>{
             restaurantType: restaurantType,
             address: address,
             phoneNumber: phoneNumber,
-            email: email
+            email: email,
+            imageUrl: imageUrl
         ));
     result.fold(
             (failure) {

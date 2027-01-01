@@ -1,500 +1,143 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:reestaurant_app/core/navigation/app_routes.dart';
+import 'package:reestaurant_app/core/utils/validators.dart';
 import 'package:reestaurant_app/features/auth/presentation/providers/auth_providers.dart';
-import 'package:reestaurant_app/features/auth/presentation/screens/sign_in_screen.dart';
-
-import '../widgets/CustomScaffold.dart';
+import 'package:reestaurant_app/features/auth/presentation/widgets/auth_form_layout.dart';
+import 'package:reestaurant_app/features/reusable_widgets/feedback.dart';
+import 'package:reestaurant_app/features/reusable_widgets/loading_button.dart';
+import 'package:reestaurant_app/features/reusable_widgets/text_form_field.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
-  const SignUpScreen({super.key});
+  /// The page to open after the user has signed up and logged in.
+  final String? from;
+
+  const SignUpScreen({super.key, this.from});
 
   @override
   ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
 }
 
 class _SignUpScreenState extends ConsumerState<SignUpScreen> {
-  // Colors
-  static const Color seatlyBrown = Color(0xFF491305);
-  static const Color seatlyOrange = Color(0xFFFF7900);
-  static const Color seatlyCream = Color(0xFFFFF8F3);
-  static const Color seatlyWhite = Color(0xFFFFFFFF);
-
-  // Local state
-  bool rememberPassword = true;
-
-  // Form key
   final _formKey = GlobalKey<FormState>();
-
-  // Text controllers
-  final TextEditingController fullNameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController phoneNumberController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   @override
   void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
     super.dispose();
+  }
+
+  void _goToLogin() => context.go(
+    Uri(
+      path: AppRoutes.login,
+      queryParameters: widget.from == null ? null : {'from': widget.from},
+    ).toString(),
+  );
+
+  Future<void> _submit() async {
+    if (ref.read(authProvider).isLoading) return;
+    if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+
+    final created = await ref
+        .read(authProvider.notifier)
+        .signUp(
+          _nameController.text.trim(),
+          _emailController.text.trim(),
+          _phoneController.text.trim(),
+          _passwordController.text,
+        );
+    if (!mounted) return;
+
+    if (created) {
+      showAppSnackBar(context, 'Account created! You can now sign in.');
+      _goToLogin();
+    } else if (ref.read(authProvider) case AsyncError(:final error)) {
+      showAppSnackBar(
+        context,
+        friendlyError(
+          error,
+          'Sign up failed. This email may already be in use.',
+        ),
+        isError: true,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final authAsync = ref.watch(authProvider);
-
-    ref.listen(authProvider, (previous, next) {
-      next.whenOrNull(
-        // Login failed
-        error: (error, stackTrace) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(error.toString()),
-              backgroundColor: Colors.red,
-            ),
-          );
-        },
-
-        // Login successful
-        data: (user) {
-          if (user != null && previous?.isLoading == true) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Sign up successful!'),
-                backgroundColor: Colors.green,
-              ),
-            );
-            Navigator.push(context, MaterialPageRoute(builder: (e)=>SignInScreen()));
-          }
-        },
-      );
-    });
-
-    return CustomScaffold(
-      child: Column(
-        children: [
-
-          const Expanded(
-            flex: 1,
-            child: SizedBox(height: 10),
-          ),
-
-          Expanded(
-            flex: 7,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(
-                25.0, 50.0, 25.0, 20.0,
-              ),
-
-              decoration: const BoxDecoration(
-                color: seatlyCream,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(40),
-                  topRight: Radius.circular(40),
-                ),
-              ),
-
-              child: SingleChildScrollView(
-                child: Form(
-                  key: _formKey,
-
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-
-                      // Welcome Text
-                      const Text(
-                        'Welcome!',
-                        style: TextStyle(
-                          fontSize: 30.0,
-                          fontWeight: FontWeight.w900,
-                          color: seatlyBrown,
-                        ),
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Orange Line
-                      Container(
-                        height: 4,
-                        width: 60,
-                        color: seatlyOrange,
-                      ),
-
-                      const SizedBox(height: 40),
-
-                      TextFormField(
-                        controller: fullNameController,
-
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter full Name';
-                          }
-                          return null;
-                        },
-
-                        decoration: InputDecoration(
-                          label: const Text(
-                            'Full Name',
-                            style: TextStyle(
-                              letterSpacing: 0.5,
-                              fontWeight: FontWeight.bold,
-                              color: seatlyBrown,
-                            ),
-                          ),
-
-                          hintText: 'Enter full Name',
-
-                          hintStyle: const TextStyle(
-                            letterSpacing: 0.5,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-
-                          border: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              width: 40,
-                              color: Colors.black,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              width: 2,
-                              color: seatlyOrange,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              color: seatlyOrange,
-                              width: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-
-                        style: const TextStyle(
-                          letterSpacing: 0.5,
-                          fontWeight: FontWeight.bold,
-                          color: seatlyBrown,
-                        ),
-                      ),
-                      const SizedBox(height: 25,),
-                      TextFormField(
-                        controller: emailController,
-                        keyboardType: TextInputType.emailAddress,
-
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Email';
-                          }
-                          return null;
-                        },
-
-                        decoration: InputDecoration(
-                          label: const Text(
-                            'Email',
-                            style: TextStyle(
-                              letterSpacing: 0.5,
-                              fontWeight: FontWeight.bold,
-                              color: seatlyBrown,
-                            ),
-                          ),
-
-                          hintText: 'Enter Email',
-
-                          hintStyle: const TextStyle(
-                            letterSpacing: 0.5,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-
-                          border: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              width: 40,
-                              color: Colors.black,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              width: 2,
-                              color: seatlyOrange,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              color: seatlyOrange,
-                              width: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-
-                        style: const TextStyle(
-                          letterSpacing: 0.5,
-                          fontWeight: FontWeight.bold,
-                          color: seatlyBrown,
-                        ),
-                      ),
-                      const SizedBox(height: 25,),
-                      TextFormField(
-                        controller: phoneNumberController,
-                        keyboardType: TextInputType.phone,
-
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter phone Number';
-                          }
-                          return null;
-                        },
-
-                        decoration: InputDecoration(
-                          label: const Text(
-                            'Phone Number',
-                            style: TextStyle(
-                              letterSpacing: 0.5,
-                              fontWeight: FontWeight.bold,
-                              color: seatlyBrown,
-                            ),
-                          ),
-
-                          hintText: 'Enter phone Number',
-
-                          hintStyle: const TextStyle(
-                            letterSpacing: 0.5,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-
-                          border: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              width: 40,
-                              color: Colors.black,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              width: 2,
-                              color: seatlyOrange,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              color: seatlyOrange,
-                              width: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-
-                        style: const TextStyle(
-                          letterSpacing: 0.5,
-                          fontWeight: FontWeight.bold,
-                          color: seatlyBrown,
-                        ),
-                      ),
-                      const SizedBox(height: 25),
-
-                      // Password Field
-                      TextFormField(
-                        controller: passwordController,
-                        obscureText: true,
-                        obscuringCharacter: '*',
-
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Password';
-                          }
-                          return null;
-                        },
-
-                        decoration: InputDecoration(
-                          label: const Text(
-                            'Password',
-                            style: TextStyle(
-                              letterSpacing: 0.5,
-                              fontWeight: FontWeight.bold,
-                              color: seatlyBrown,
-                            ),
-                          ),
-
-                          hintText: 'Enter Password',
-
-                          hintStyle: const TextStyle(
-                            letterSpacing: 0.5,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-
-                          border: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              color: Colors.black,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              width: 2,
-                              color: seatlyOrange,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: const BorderSide(
-                              color: seatlyOrange,
-                              width: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-
-                        style: const TextStyle(
-                          letterSpacing: 0.5,
-                          fontWeight: FontWeight.bold,
-                          color: seatlyBrown,
-                        ),
-                      ),
-
-                      const SizedBox(height: 25),
-
-                      SizedBox(
-                        width: double.infinity,
-
-                        child: ElevatedButton(
-
-                          onPressed: authAsync.isLoading
-                              ? null
-                              : () {
-                            if (_formKey.currentState!.validate()) {
-
-                              ref.read(authProvider.notifier).signUp(
-                                fullNameController.text,
-                                emailController.text.trim(),
-                                phoneNumberController.text,
-                                passwordController.text,
-                              );
-
-                            }
-                          },
-
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: seatlyBrown,
-                            foregroundColor: seatlyWhite,
-
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 16,
-                            ),
-
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-
-                          child: authAsync.isLoading
-                              ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: seatlyWhite,
-                            ),
-                          )
-                              : const Text(
-                            'Sign up',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 25),
-
-                      // Sign Up With Divider
-                      Row(
-                        children: [
-
-                          const Expanded(
-                            child: Divider(
-                              thickness: 1,
-                              color: Colors.black,
-                            ),
-                          ),
-
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-
-                            child: Text(
-                              'Sign up with',
-                              style: TextStyle(
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-
-                          const Expanded(
-                            child: Divider(
-                              thickness: 1,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 25),
-
-                      // Sign Up
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-
-                        children: [
-
-                          const Text(
-                            "Have an account?",
-                            style: TextStyle(
-                              color: seatlyBrown,
-                            ),
-                          ),
-
-                          TextButton(
-                            onPressed: () {
-                              Navigator.push(context, MaterialPageRoute(builder: (e)=>SignInScreen()));
-                            },
-
-                            child: const Text(
-                              'Sign in',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: seatlyOrange,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 20),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return AuthFormLayout(
+      title: 'Welcome!',
+      subtitle: 'Create your Seatly account.',
+      formKey: _formKey,
+      children: [
+        CustomTextFormField(
+          controller: _nameController,
+          labelText: 'Full name',
+          hintText: 'Enter your full name',
+          keyboardType: TextInputType.name,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.name],
+          prefixIcon: const Icon(Icons.person_outline),
+          validator: requiredField('Please enter your full name'),
+        ),
+        const SizedBox(height: 18),
+        CustomTextFormField(
+          controller: _emailController,
+          labelText: 'Email',
+          hintText: 'Enter your email',
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.email],
+          prefixIcon: const Icon(Icons.mail_outline),
+          validator: validateEmail,
+        ),
+        const SizedBox(height: 18),
+        CustomTextFormField(
+          controller: _phoneController,
+          labelText: 'Phone number',
+          hintText: 'Enter your phone number',
+          keyboardType: TextInputType.phone,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.telephoneNumber],
+          prefixIcon: const Icon(Icons.phone_outlined),
+          validator: validatePhone,
+        ),
+        const SizedBox(height: 18),
+        CustomTextFormField(
+          controller: _passwordController,
+          labelText: 'Password',
+          hintText: 'Choose a password',
+          obscureText: true,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => _submit(),
+          autofillHints: const [AutofillHints.newPassword],
+          prefixIcon: const Icon(Icons.lock_outline),
+          validator: (value) => value == null || value.length < 8
+              ? 'Use at least 8 characters'
+              : null,
+        ),
+        const SizedBox(height: 24),
+        LoadingButton(
+          label: 'Sign up',
+          isLoading: ref.watch(authProvider).isLoading,
+          onPressed: _submit,
+        ),
+        const SizedBox(height: 12),
+        AuthSwitchLink(
+          question: 'Already have an account?',
+          label: 'Sign in',
+          onPressed: _goToLogin,
+        ),
+      ],
     );
   }
 }

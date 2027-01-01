@@ -1,3 +1,5 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
+import 'package:reestaurant_app/features/reservation/domain/entities/reservation_status.dart';
 import 'package:reestaurant_app/features/reservation/domain/entities/reservation_entity.dart';
 
 class ReservationModel extends Reservation{
@@ -20,9 +22,9 @@ class ReservationModel extends Reservation{
         restaurantId: json['restaurantId'],
         restaurantName: json['restaurantName'],
         phoneNumber: json['phoneNumber'],
-        reservationDate: json['reservationDate'],
+        reservationDate: DateTime.parse(json['reservationDate']),
         peopleCount: json['peopleCount'],
-        status: json['status']
+        status: parseEnum(ReservationStatus.values, json['status'], orElse: ReservationStatus.PENDING)
     );
   }
   Map<String, dynamic> toJson(){
@@ -33,9 +35,9 @@ class ReservationModel extends Reservation{
       'restaurantId':restaurantId,
       'restaurantName':restaurantName,
       'phoneNumber':phoneNumber,
-      'reservationDate':phoneNumber,
+      'reservationDate':reservationDate.toIso8601String(),
       'peopleCount':peopleCount,
-      'status':peopleCount
+      'status':status.name
     };
   }
 }

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ffi';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reestaurant_app/features/menu/domain/usecases/create_menu_item.dart';
@@ -18,7 +17,7 @@ class MenuItemNotifier extends AsyncNotifier<MenuItem?>{
   Future<void> createMenuItem(
       String name,
       String description,
-      Long price,
+      num price,
       int menuCategoryId,
       )async{
     state = const AsyncLoading();
@@ -54,7 +53,7 @@ class MenuItemNotifier extends AsyncNotifier<MenuItem?>{
       int id,
       String name,
       String description,
-      Long price,
+      num price,
       )async{
     state = const AsyncLoading();
     final updateMenuItem = ref.read(updateMenuItemProvider);
@@ -80,7 +79,9 @@ class MenuItemNotifier extends AsyncNotifier<MenuItem?>{
             (failure){
           state = AsyncError(failure, StackTrace.current);
         },
-            (_){}
+            (_){
+          state = const AsyncData(null);
+        }
     );
   }
 }

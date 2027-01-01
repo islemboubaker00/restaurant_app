@@ -18,7 +18,7 @@ final menuCategoryProvider =
       MenuCategoryNotifier.new,
     );
 final listMenuCategoryProvider =
-    AsyncNotifierProvider<ListMenuCategoryNotifier, List<MenuCategory>>(
+    AsyncNotifierProvider.family<ListMenuCategoryNotifier, List<MenuCategory>, int>(
       ListMenuCategoryNotifier.new,
     );
 final menuRemoteDataSourceProvider = Provider<MenuRemoteDataSource>((ref) {

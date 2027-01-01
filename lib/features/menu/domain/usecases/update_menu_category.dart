@@ -11,14 +11,16 @@ class UpdateMenuCategory extends UseCase<MenuCategory,UpdateMenuCategoryParams>{
   UpdateMenuCategory({required this.menuRepository});
   @override
   Future<Either<Failure, MenuCategory>> call(UpdateMenuCategoryParams params) async{
-    return await menuRepository.createMenuCategory(params.name, params.description);
+    return await menuRepository.updateMenuCategory(params.id, params.name, params.description);
   }
 }
 class UpdateMenuCategoryParams {
+  final int id;
   final String name;
   final String description;
 
   const UpdateMenuCategoryParams({
+    required this.id,
     required this.name,
     required this.description
   });

@@ -1,5 +1,4 @@
 import 'package:reestaurant_app/core/utils/app_logger.dart';
-import 'dart:ffi';
 
 import 'package:dartz/dartz.dart';
 import 'package:reestaurant_app/core/errors/failure.dart';
@@ -40,7 +39,7 @@ class MenuRepositoryImpl implements MenuRepository{
   Future<Either<Failure, MenuItem>> createMenuItem(
       String name,
       String description,
-      Long price,
+      num price,
       int menuCategoryId
       ) async{
     if(await networkInfo.isConnected){
@@ -90,10 +89,10 @@ class MenuRepositoryImpl implements MenuRepository{
   }
 
   @override
-  Future<Either<Failure, List<MenuCategory>>> getAllMenuCategory() async{
+  Future<Either<Failure, List<MenuCategory>>> getAllMenuCategory(int restaurantId) async{
     if(await networkInfo.isConnected){
       try{
-        final result = await menuRemoteDataSource.getAllMenuCategory();
+        final result = await menuRemoteDataSource.getAllMenuCategory(restaurantId);
         return Right(result);
       }catch(e, stackTrace) {
         logDebug('GET ALL MENU CATEGORIES Item REPOSITORY ERROR: $e');
@@ -174,7 +173,7 @@ class MenuRepositoryImpl implements MenuRepository{
   }
 
   @override
-  Future<Either<Failure, MenuItem>> updateMenuItem(int id, String name, String description, Long price) async{
+  Future<Either<Failure, MenuItem>> updateMenuItem(int id, String name, String description, num price) async{
     if(await networkInfo.isConnected){
       try{
         final result = await menuRemoteDataSource.updateMenuItem(id, name, description, price);

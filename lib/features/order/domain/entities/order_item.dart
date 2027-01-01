@@ -1,4 +1,3 @@
-import 'dart:ffi';
 import 'package:equatable/equatable.dart';
 
 class OrderItem extends Equatable{
@@ -6,7 +5,7 @@ class OrderItem extends Equatable{
   final String name;
   final int quantity;
   final int menuItemId;
-  final Long price;
+  final num price;
 
   const OrderItem({
     required this.id,

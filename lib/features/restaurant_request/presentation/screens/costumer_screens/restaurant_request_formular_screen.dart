@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:reestaurant_app/core/navigation/app_routes.dart';
+import 'package:reestaurant_app/core/utils/validators.dart';
+import 'package:reestaurant_app/features/auth/presentation/providers/auth_providers.dart';
+import 'package:reestaurant_app/features/dashboard/presentation/providers/dashboard_provider.dart';
+import 'package:reestaurant_app/features/reusable_widgets/app_card.dart';
+import 'package:reestaurant_app/features/reusable_widgets/feedback.dart';
+import 'package:reestaurant_app/features/reusable_widgets/loading_button.dart';
 import 'package:reestaurant_app/features/restaurant/domain/entities/restaurant_type.dart';
 
 import 'package:reestaurant_app/features/restaurant_request/presentation/providers/restaurant_request_provider.dart';
@@ -35,36 +43,45 @@ class _RestaurantRequestFormularScreenState
     super.dispose();
   }
 
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    await ref
+        .read(restaurantRequestProvider.notifier)
+        .createRestaurantRequestNotifier(
+          nameController.text.trim(),
+          descriptionController.text.trim(),
+          addressController.text.trim(),
+          selectedRestaurantType!,
+          phoneNumberController.text.trim(),
+          emailController.text.trim(),
+        );
+    if (!mounted) return;
+
+    switch (ref.read(restaurantRequestProvider)) {
+      case AsyncError(:final error):
+        showAppSnackBar(
+          context,
+          friendlyError(error, 'Your application failed. Please try again.'),
+          isError: true,
+        );
+      case AsyncData():
+        ref.invalidate(dashboardProvider);
+        // The logged-in user now has a pending request.
+        ref.read(authProvider.notifier).checkRestaurantRequest();
+        showAppSnackBar(context, 'Your application was submitted!');
+        context.go(AppRoutes.profile);
+      default:
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final requestAsync = ref.watch(restaurantRequestProvider);
 
-    ref.listen(restaurantRequestProvider, (previous, next) {
-      next.whenOrNull(
-        error: (error, stackTrace) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(error.toString()),
-              backgroundColor: Colors.red.shade700,
-            ),
-          );
-        },
-        data: (restaurantRequest) {
-          if (restaurantRequest != null && previous?.isLoading == true) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Your application was submitted successfully!'),
-                backgroundColor: Colors.green,
-              ),
-            );
-          }
-        },
-      );
-    });
-
     return Scaffold(
+      appBar: AppBar(title: const Text('Become a partner')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -73,48 +90,10 @@ class _RestaurantRequestFormularScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: colorScheme.primary,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        height: 54,
-                        width: 54,
-                        decoration: BoxDecoration(
-                          color: colorScheme.onPrimary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Icon(
-                          Icons.restaurant_rounded,
-                          color: colorScheme.secondary,
-                          size: 30,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Become a Seatly Partner!',
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          color: colorScheme.onPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Bring your restaurant to Seatly and reach more customers. '
-                        'Fill in the information below to get started.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onPrimary.withValues(alpha: 0.8),
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
+                const HeaderBanner(
+                  icon: Icons.storefront_rounded,
+                  title: 'Become a Seatly partner!',
+                  subtitle: 'Bring your restaurant to Seatly and reach more customers.',
                 ),
 
                 const SizedBox(height: 28),
@@ -150,7 +129,8 @@ class _RestaurantRequestFormularScreenState
 
                 _buildLabel(context, 'Restaurant Type'),
                 DropdownButtonFormField<RestaurantType>(
-                  value: selectedRestaurantType,
+                  isExpanded: true,
+                  initialValue: selectedRestaurantType,
                   decoration: const InputDecoration(
                     labelText: 'Restaurant Type',
                     hintText: 'Select restaurant type',
@@ -229,12 +209,7 @@ class _RestaurantRequestFormularScreenState
                   labelText: 'Phone Number',
                   hintText: 'Enter your phone number',
                   keyboardType: TextInputType.phone,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your phone number';
-                    }
-                    return null;
-                  },
+                  validator: validatePhone,
                 ),
 
                 const SizedBox(height: 18),
@@ -245,61 +220,15 @@ class _RestaurantRequestFormularScreenState
                   labelText: 'Email Address',
                   hintText: 'Enter your email address',
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
-                    }
-
-                    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
-                    if (!emailRegex.hasMatch(value.trim())) {
-                      return 'Please enter a valid email address';
-                    }
-
-                    return null;
-                  },
+                  validator: validateEmail,
                 ),
 
                 const SizedBox(height: 32),
 
-                // Submit button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: requestAsync.isLoading
-                        ? null
-                        : () {
-                            if (_formKey.currentState!.validate()) {
-                              ref
-                                  .read(restaurantRequestProvider.notifier)
-                                  .createRestaurantRequestNotifier(
-                                    nameController.text.trim(),
-                                    descriptionController.text.trim(),
-                                    addressController.text.trim(),
-                                    selectedRestaurantType!,
-                                    phoneNumberController.text.trim(),
-                                    emailController.text.trim(),
-                                  );
-                            }
-                          },
-                    child: requestAsync.isLoading
-                        ? SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              color: colorScheme.onPrimary,
-                              strokeWidth: 2.5,
-                            ),
-                          )
-                        : const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.send_rounded, size: 19),
-                              SizedBox(width: 10),
-                              Text('Submit Application'),
-                            ],
-                          ),
-                  ),
+                LoadingButton(
+                  label: 'Submit application',
+                  isLoading: requestAsync.isLoading,
+                  onPressed: _submit,
                 ),
 
                 const SizedBox(height: 16),

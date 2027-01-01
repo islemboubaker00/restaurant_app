@@ -9,7 +9,6 @@ class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
   static const Color seatlyOrange = Color(0xFFFF7900);
 
-
   @override
   Widget build(BuildContext context) {
     return CustomScaffold(

@@ -12,6 +12,8 @@ Future<void> main() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(
+      // Screens have a "Try again" button instead of silent retries.
+      retry: (_, _) => null,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPreferences),
       ],
@@ -26,6 +28,7 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
+      title: 'Seatly',
       debugShowCheckedModeBanner: false,
       theme: SeatlyTheme.lightTheme,
       routerConfig: ref.watch(appRouterProvider),

@@ -49,7 +49,7 @@ class MenuCategoryNotifier extends AsyncNotifier<MenuCategory?> {
     state = const AsyncLoading();
     final updateMenuCategory = ref.read(updateMenuCategoryProvider);
     final result = await updateMenuCategory(
-        UpdateMenuCategoryParams(name: name, description: description)
+        UpdateMenuCategoryParams(id: id, name: name, description: description)
     );
     result.fold(
             (failure){
@@ -66,7 +66,9 @@ class MenuCategoryNotifier extends AsyncNotifier<MenuCategory?> {
     result.fold(
             (failure){
           state = AsyncError(failure, StackTrace.current);
-        }, (_){}
+        }, (_){
+          state = const AsyncData(null);
+        }
     );
   }
 }

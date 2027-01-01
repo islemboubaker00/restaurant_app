@@ -4,11 +4,13 @@ import 'package:reestaurant_app/features/restaurant/domain/entities/restaurant.d
 class RestaurantProfileSection extends StatelessWidget {
   final Restaurant restaurant;
   final VoidCallback onTap;
+  final IconData icon;
 
   const RestaurantProfileSection({
     super.key,
     required this.restaurant,
     required this.onTap,
+    this.icon = Icons.edit_outlined,
   });
 
   @override
@@ -43,8 +45,7 @@ class RestaurantProfileSection extends StatelessWidget {
                         height: 76,
                         width: 76,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            _imagePlaceholder(context),
+                        errorBuilder: (_, _, _) => _imagePlaceholder(context),
                       )
                     : _imagePlaceholder(context),
               ),
@@ -101,8 +102,7 @@ class RestaurantProfileSection extends StatelessWidget {
 
               const SizedBox(width: 8),
 
-              // Edit icon
-              Icon(Icons.edit_outlined, color: colorScheme.primary, size: 21),
+              Icon(icon, color: colorScheme.primary, size: 21),
             ],
           ),
         ),

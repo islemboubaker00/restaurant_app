@@ -1,6 +1,6 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
 import 'package:reestaurant_app/core/config/app_config.dart';
 import 'package:reestaurant_app/core/utils/app_logger.dart';
-import 'dart:ffi';
 
 import 'package:dio/dio.dart';
 import 'package:reestaurant_app/core/storage/secure_storage.dart';
@@ -15,7 +15,7 @@ abstract class MenuRemoteDataSource {
       String description,
       );
   Future<MenuCategoryModel> getMenuCategory(int id);
-  Future<List<MenuCategoryModel>> getAllMenuCategory();
+  Future<List<MenuCategoryModel>> getAllMenuCategory(int restaurantId);
   Future<MenuCategoryModel> updateMenuCategory(
       int id,
       String name,
@@ -25,7 +25,7 @@ abstract class MenuRemoteDataSource {
   Future<MenuItemModel> createMenuItem(
       String name,
       String description,
-      Long price,
+      num price,
       int menuCategoryId,
       );
   Future<MenuItemModel> getMenuItem(int id);
@@ -34,7 +34,7 @@ abstract class MenuRemoteDataSource {
       int id,
       String name,
       String description,
-      Long price,
+      num price,
       );
   Future<void> deleteMenuItem(int id);
 }
@@ -64,7 +64,7 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
           "Authorization": "Bearer $token"
         }
       ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return MenuCategoryModel.fromJson(response.data);
       }else{
         return throw ServerException();
@@ -81,7 +81,7 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
   }
 
   @override
-  Future<MenuItemModel> createMenuItem(String name, String description, Long price, int menuCategoryId) async{
+  Future<MenuItemModel> createMenuItem(String name, String description, num price, int menuCategoryId) async{
     try{
       final token = await secureStorage.getToken();
       final response = await dio.post(
@@ -97,7 +97,7 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
             "Authorization": "Bearer $token"
           }
       ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return MenuItemModel.fromJson(response.data);
       }else{
         return throw ServerException();
@@ -125,7 +125,7 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
             "Authorization": "Bearer $token"
           }
       ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return ;
       }else{
         throw ServerException();
@@ -153,7 +153,7 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
             "Authorization": "Bearer $token"
           }
       ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return ;
       }else{
         throw ServerException();
@@ -170,18 +170,21 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
   }
 
   @override
-  Future<List<MenuCategoryModel>> getAllMenuCategory() async{
+  Future<List<MenuCategoryModel>> getAllMenuCategory(int restaurantId) async{
     try{
       final token = await secureStorage.getToken();
       final response = await dio.get(
           "/categories",
+          queryParameters: {
+            'restaurantId': restaurantId
+          },
           options: Options(
           headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer $token"
+            if (token != null) "Authorization": "Bearer $token"
           }
       ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return (response.data as List).map(
             (json) => MenuCategoryModel.fromJson(json)
         ).toList();
@@ -210,10 +213,10 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
           options: Options(
               headers: {
                 "Content-Type": "application/json",
-                "Authorization": "Bearer $token"
+                if (token != null) "Authorization": "Bearer $token"
               }
           ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return MenuCategoryModel.fromJson(response.data);
       }else{
         return throw ServerException();
@@ -240,10 +243,10 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
           options: Options(
               headers: {
                 "Content-Type": "application/json",
-                "Authorization": "Bearer $token"
+                if (token != null) "Authorization": "Bearer $token"
               }
           ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return MenuItemModel.fromJson(response.data);
       }else{
         return throw ServerException();
@@ -275,7 +278,7 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
                 "Authorization": "Bearer $token"
               }
           ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return MenuCategoryModel.fromJson(response.data);
       }else{
         return throw ServerException();
@@ -292,7 +295,7 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
   }
 
   @override
-  Future<MenuItemModel> updateMenuItem(int id, String name, String description, Long price) async{
+  Future<MenuItemModel> updateMenuItem(int id, String name, String description, num price) async{
     try{
       final token = await secureStorage.getToken();
       final response = await dio.put("/items/$id",
@@ -308,7 +311,7 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
                 "Authorization": "Bearer $token"
               }
           ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return MenuItemModel.fromJson(response.data);
       }else{
         return throw ServerException();
@@ -334,10 +337,10 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
           options: Options(
               headers: {
                 "Content-Type": "application/json",
-                "Authorization": "Bearer $token"
+                if (token != null) "Authorization": "Bearer $token"
               }
           ));
-      if(response.statusCode == 200){
+      if(isSuccess(response.statusCode)){
         return (response.data as List)
             .map(
             (json) => MenuItemModel.fromJson(json)

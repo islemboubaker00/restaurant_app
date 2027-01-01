@@ -122,6 +122,7 @@ class RestaurantRepositoryImpl implements RestaurantRepository {
       String address,
       String phoneNumber,
       String email,
+      String? imageUrl,
       ) async {
     if (await networkInfo.isConnected) {
       try {
@@ -132,6 +133,7 @@ class RestaurantRepositoryImpl implements RestaurantRepository {
           address,
           phoneNumber,
           email,
+          imageUrl,
         );
         return Right(response);
       } catch (e, stackTrace) {

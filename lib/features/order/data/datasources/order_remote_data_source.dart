@@ -1,8 +1,8 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
 import 'package:reestaurant_app/core/config/app_config.dart';
 import 'package:reestaurant_app/core/utils/app_logger.dart';
 import 'dart:async';
 
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:reestaurant_app/core/storage/secure_storage.dart';
 import 'package:reestaurant_app/features/order/data/models/order_model.dart';
@@ -59,8 +59,8 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource{
         "Content-Type": "application/json",
         "Authorization": "Bearer $token"
       }));
-      if(result.statusCode==200){
-        return result.data;
+      if(isSuccess(result.statusCode)){
+        return OrderModel.fromJson(result.data);
       }else{
         return throw ServerException();
       }
@@ -79,12 +79,12 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource{
     try{
       final token = await secureStorage.getToken();
       final result= await dio.delete(
-          "/$id",
+          "/$orderId",
           options: Options(headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer $token"
       }));
-      if(result.statusCode==200){
+      if(isSuccess(result.statusCode)){
         return;
       }else{
         throw ServerException();
@@ -104,12 +104,12 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource{
     try{
       final token = await secureStorage.getToken();
       final result= await dio.delete(
-          "/item/$id",
+          "/item/$orderItemId",
           options: Options(headers: {
             "Content-Type": "application/json",
             "Authorization": "Bearer $token"
           }));
-      if(result.statusCode==200){
+      if(isSuccess(result.statusCode)){
         return;
       }else{
         throw ServerException();
@@ -134,7 +134,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource{
         "Content-Type": "application/json",
         "Authorization": "Bearer $token"
       }));
-      if(result.statusCode==200){
+      if(isSuccess(result.statusCode)){
         return (result.data as List)
             .map((e)=> OrderModel.fromJson(e)).toList();
       }else{
@@ -160,8 +160,8 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource{
         "Content-Type": "application/json",
         "Authorization": "Bearer $token"
       }));
-      if(result.statusCode==200){
-        return result.data;
+      if(isSuccess(result.statusCode)){
+        return OrderModel.fromJson(result.data);
       }else{
         return throw ServerException();
       }
@@ -185,7 +185,7 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource{
         "Content-Type": "application/json",
         "Authorization": "Bearer $token"
       }));
-      if(result.statusCode==200){
+      if(isSuccess(result.statusCode)){
         return (result.data as List)
             .map((e)=> OrderItemModel.fromJson(e)).toList();
       }else{
@@ -218,8 +218,8 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource{
         "Content-Type": "application/json",
         "Authorization": "Bearer $token"
       }));
-      if(result.statusCode==200){
-        return result.data;
+      if(isSuccess(result.statusCode)){
+        return OrderModel.fromJson(result.data);
       }else{
         return throw ServerException();
       }
@@ -240,16 +240,16 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource{
       ) async{
     try{
       final token = await secureStorage.getToken();
-      final result= await dio.put(
-          "/$orderId",
+      final result= await dio.patch(
+          "/$orderId/status",
           data: {
-            'status': orderStatus
+            'status': orderStatus.name
           },options: Options(headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer $token"
       }));
-      if(result.statusCode==200){
-        return result.data;
+      if(isSuccess(result.statusCode)){
+        return OrderModel.fromJson(result.data);
       }else{
         return throw ServerException();
       }

@@ -1,4 +1,3 @@
-import 'dart:ffi';
 import 'package:equatable/equatable.dart';
 import 'package:reestaurant_app/features/order/domain/entities/order_item.dart';
 
@@ -6,7 +5,7 @@ class MenuItem extends Equatable{
   final int id;
   final String name;
   final String description;
-  final Long price;
+  final num price;
   final String? imageUrl;
   final bool isAvailable;
   final List<OrderItem> orderItems;

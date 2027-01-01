@@ -1,3 +1,5 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
+import 'package:reestaurant_app/features/menu/data/models/menu_item_model.dart';
 import 'package:reestaurant_app/features/menu/domain/entities/menu_category.dart';
 
 class MenuCategoryModel extends MenuCategory{
@@ -11,8 +13,8 @@ class MenuCategoryModel extends MenuCategory{
     return MenuCategoryModel(
         id: json['id'],
         name: json['name'],
-        description: json['description'],
-        menuItems: json['menuItems']
+        description: json['description'] ?? '',
+        menuItems: parseList(json['menuItems'], MenuItemModel.fromJson)
     );
   }
   Map<String,dynamic> toJson(){

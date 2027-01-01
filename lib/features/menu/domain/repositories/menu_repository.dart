@@ -1,4 +1,3 @@
-import 'dart:ffi';
 import 'package:dartz/dartz.dart';
 import 'package:reestaurant_app/core/errors/failure.dart';
 import 'package:reestaurant_app/features/menu/domain/entities/menu_category.dart';
@@ -10,7 +9,7 @@ abstract class MenuRepository {
     String description,
   );
   Future<Either<Failure, MenuCategory>> getMenuCategory(int id);
-  Future<Either<Failure, List<MenuCategory>>> getAllMenuCategory();
+  Future<Either<Failure, List<MenuCategory>>> getAllMenuCategory(int restaurantId);
   Future<Either<Failure, MenuCategory>> updateMenuCategory(
     int id,
     String name,
@@ -20,7 +19,7 @@ abstract class MenuRepository {
   Future<Either<Failure, MenuItem>> createMenuItem(
     String name,
     String description,
-    Long price,
+    num price,
     int menuCategoryId,
   );
   Future<Either<Failure, MenuItem>> getMenuItem(int id);
@@ -29,7 +28,7 @@ abstract class MenuRepository {
     int id,
     String name,
     String description,
-    Long price,
+    num price,
   );
   Future<Either<Failure, void>> deleteMenuItem(int id);
 }

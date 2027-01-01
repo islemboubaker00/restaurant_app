@@ -1,129 +1,110 @@
-import 'package:reestaurant_app/core/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:reestaurant_app/core/navigation/app_routes.dart';
+import 'package:reestaurant_app/core/theme/colors.dart';
+import 'package:reestaurant_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:reestaurant_app/features/dashboard/presentation/widgets/restaurant_cart.dart';
 import 'package:reestaurant_app/features/restaurant/domain/entities/restaurant.dart';
 import 'package:reestaurant_app/features/restaurant/domain/entities/restaurant_type.dart';
 import 'package:reestaurant_app/features/restaurant/presentation/providers/list_restaurant_provider.dart';
+import 'package:reestaurant_app/features/reusable_widgets/app_card.dart';
+import 'package:reestaurant_app/features/reusable_widgets/feedback.dart';
 
 class CostumerHomeScreen extends ConsumerWidget {
   const CostumerHomeScreen({super.key});
 
-  static const Color seatlyBrown = Color(0xFF491305);
-  static const Color seatlyOrange = Color(0xFFFF7900);
-  static const Color seatlyCream = Color(0xFFFFF8F3);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    logDebug('HOME SCREEN: BUILD EXECUTED');
-    final listRestaurantAsync = ref.watch(getAllRestaurantProvider);
-    return listRestaurantAsync.when(
-      loading: () {
-        logDebug('HOME SCREEN: LOADING');
-        return const Center(
-          child: CircularProgressIndicator(color: seatlyOrange),
-        );
-      },
+    final userName = ref.watch(authProvider.select((auth) => auth.value?.name));
 
-      // Error
-      error: (error, stackTrace) {
-        logDebug('HOME SCREEN: ERROR $error');
-
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline, color: Colors.red, size: 40),
-              const SizedBox(height: 12),
-              Text('Error: $error'),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () {
-                  ref.invalidate(getAllRestaurantProvider);
-                },
-                child: const Text('Retry'),
-              ),
-            ],
+    return ref
+        .watch(getAllRestaurantProvider)
+        .when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            error: error,
+            message: 'We could not load the restaurants. Please try again.',
+            onRetry: () => ref.invalidate(getAllRestaurantProvider),
           ),
-        );
-      },
+          data: (restaurants) {
+            List<Restaurant> ofType(RestaurantType type) =>
+                restaurants.where((r) => r.restaurantType == type).toList();
 
-      // Success
-      data: (restaurants) {
-        logDebug('HOME SCREEN: ${restaurants.length} RESTAURANTS RECEIVED');
-
-        final fastFoodRestaurants = restaurants
-            .where((r) => r.restaurantType == RestaurantType.FASTFOOD)
-            .toList();
-
-        final normalRestaurants = restaurants
-            .where((r) => r.restaurantType == RestaurantType.RESTAURANT)
-            .toList();
-
-        logDebug('NORMAL RESTAURANTS: ${normalRestaurants.length}');
-
-        logDebug('FAST FOOD RESTAURANTS: ${fastFoodRestaurants.length}');
-
-        return RefreshIndicator(
-          onRefresh: () async {
-            ref.read(getAllRestaurantProvider.notifier);
-          },
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            return RefreshIndicator(
+              color: seatlyOrange,
+              onRefresh: () => ref.refresh(getAllRestaurantProvider.future),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 children: [
-                  _horizontalScrollSection('Restaurants', normalRestaurants),
-
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: HeaderBanner(
+                      icon: Icons.restaurant_rounded,
+                      title: userName == null
+                          ? 'Welcome to Seatly'
+                          : 'Hello, $userName',
+                      subtitle: 'Book a table or order your favorite meal.',
+                    ),
+                  ),
                   const SizedBox(height: 24),
-
-                  _horizontalScrollSection('Fast Foods', fastFoodRestaurants),
+                  _RestaurantSection(
+                    title: 'Restaurants',
+                    restaurants: ofType(RestaurantType.RESTAURANT),
+                  ),
+                  const SizedBox(height: 24),
+                  _RestaurantSection(
+                    title: 'Fast Foods',
+                    restaurants: ofType(RestaurantType.FASTFOOD),
+                  ),
                 ],
               ),
-            ),
-          ),
+            );
+          },
         );
-      },
-    );
   }
+}
 
-  Widget _horizontalScrollSection(String title, List<Restaurant> restaurants) {
+class _RestaurantSection extends StatelessWidget {
+  final String title;
+  final List<Restaurant> restaurants;
+
+  const _RestaurantSection({required this.title, required this.restaurants});
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: seatlyBrown,
+          child: SectionTitle(title),
+        ),
+        const SizedBox(height: 6),
+        if (restaurants.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Nothing here yet.'),
+          )
+        else
+          // Sized by its content, so large system fonts don't overflow.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(
+              children: [
+                for (final restaurant in restaurants)
+                  Container(
+                    width: 240,
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    child: RestaurantCart(
+                      restaurant: restaurant,
+                      tab: AppRoutes.home,
+                    ),
+                  ),
+              ],
             ),
           ),
-        ),
-
-        const SizedBox(height: 12),
-
-        SizedBox(
-          height: 257,
-          child: restaurants.isEmpty
-              ? const Center(
-                  child: Text(
-                    'No restaurants available',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                )
-              : ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: restaurants.length,
-                  itemBuilder: (context, index) {
-                    return RestaurantCart(restaurant: restaurants[index]);
-                  },
-                ),
-        ),
       ],
     );
   }

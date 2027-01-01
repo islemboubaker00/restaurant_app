@@ -1,3 +1,6 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
+import 'package:reestaurant_app/features/restaurant/domain/entities/restaurant_type.dart';
+import 'package:reestaurant_app/features/restaurant_request/domain/entities/restaurant_request_status.dart';
 import 'package:reestaurant_app/features/restaurant_request/domain/entities/restaurant_request.dart';
 
 class RestaurantRequestModel extends RestaurantRequest{
@@ -18,11 +21,11 @@ class RestaurantRequestModel extends RestaurantRequest{
         name: json['name'],
         description: json['description'],
         address: json['address'],
-        restaurantType: json['restaurantType'],
+        restaurantType: parseEnum(RestaurantType.values, json['restaurantType'], orElse: RestaurantType.RESTAURANT),
         phoneNumber: json['phoneNumber'],
         email: json['email'],
-        status: json['status'],
-        createdAt: json['updatedAt']
+        status: parseEnum(RestaurantRequestStatus.values, json['status'], orElse: RestaurantRequestStatus.PENDING),
+        createdAt: DateTime.parse(json['createdAt'] ?? json['updatedAt'])
     );
   }
 }

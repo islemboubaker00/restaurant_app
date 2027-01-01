@@ -13,7 +13,7 @@ class GetAllReservationsNotifier extends AsyncNotifier<List<Reservation>> {
     final result = await getAllReservations(NoParams());
     return result.fold(
       (failure) {
-        throw Exception(failure.toString());
+        throw failure;
       },
       (reservations) {
         return reservations;

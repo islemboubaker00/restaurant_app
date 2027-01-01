@@ -1,6 +1,7 @@
 import 'package:reestaurant_app/features/auth/domain/entities/user.dart';
 import 'package:reestaurant_app/features/restaurant/data/models/restaurant_model.dart';
 
+import '../../../restaurant_request/data/models/restaurant_request_model.dart';
 import '../../domain/entities/role.dart';
 
 class UserModel extends User{
@@ -22,7 +23,7 @@ class UserModel extends User{
         role: Role.values.firstWhere(
                 (role) => role.name.toLowerCase() == json['userRole'].toLowerCase(),
             orElse: () => Role.CUSTOMER),
-        restaurantRequest: json['restaurantRequest'],
+        restaurantRequest: json['restaurantRequest'] == null ? null : RestaurantRequestModel.fromJson(json['restaurantRequest']),
         restaurant: json['restaurant'] == null ? null : RestaurantModel.fromJson(json['restaurant'])
     );
   }
@@ -32,7 +33,7 @@ class UserModel extends User{
       'username': name,
       'email': email,
       'phoneNumber': phone,
-      'userRole': role
+      'userRole': role.name
 
     };
   }

@@ -22,14 +22,14 @@ class OrderModel extends OrderEntity {
           .toList(),
       restaurantId: json['restaurantId'],
       restaurantName: json['restaurantName'],
-      updatedAt: json['updatedAt'],
-      description: json['description'],
+      updatedAt: DateTime.parse(json['updatedAt']),
+      description: json['description'] ?? '',
       orderStatus: OrderStatus.values.firstWhere(
         (orderStatus) =>
             orderStatus.name.toLowerCase() == json['orderStatus'].toLowerCase(),
         orElse: () => OrderStatus.PENDING,
       ),
-      totalPrice: json['totalPrice'],
+      totalPrice: (json['totalPrice'] as num).toDouble(),
     );
   }
   Map<String, dynamic> toJson() {
@@ -38,9 +38,9 @@ class OrderModel extends OrderEntity {
       'orderItems': orderItems,
       'restaurantId': restaurantId,
       'restaurantName': restaurantName,
-      'updatedAt': updatedAt,
+      'updatedAt': updatedAt.toIso8601String(),
       'description': description,
-      'orderStatus': orderStatus,
+      'orderStatus': orderStatus.name,
       'totalPrice': totalPrice,
     };
   }

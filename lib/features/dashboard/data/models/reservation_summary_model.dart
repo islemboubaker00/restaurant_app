@@ -15,7 +15,7 @@ class ReservationSummaryModel extends ReservationSummary{
         reservationId: json['id'],
         restaurantId: json['restaurantId'],
         restaurantName: json['restaurantName'],
-        date: json['date'],
+        date: DateTime.parse(json['date']),
         peopleCount: json['peopleCount'],
         reservationStatus: ReservationStatus.values.firstWhere(
                 (reservationStatus) =>

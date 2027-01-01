@@ -19,7 +19,8 @@ class UpdateRestaurant extends UseCase<Restaurant,UpdateRestaurantParams>{
         params.restaurantType,
         params.address,
         params.phoneNumber,
-        params.email
+        params.email,
+        params.imageUrl
     );
   }
 }
@@ -30,6 +31,7 @@ class UpdateRestaurantParams {
   final String address;
   final String phoneNumber;
   final String email;
+  final String? imageUrl;
 
   UpdateRestaurantParams({
     required this.id,
@@ -37,7 +39,8 @@ class UpdateRestaurantParams {
     required this.restaurantType,
     required this.address,
     required this.phoneNumber,
-    required this.email
+    required this.email,
+    this.imageUrl
   });
 
 }

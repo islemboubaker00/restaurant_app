@@ -31,7 +31,7 @@ class OrderItemModel extends OrderItem{
       'id': id,
       'name': name,
       'quantity': quantity,
-      'itemId': menuItemId,
+      'menuItemId': menuItemId,
       'price': price
     };
   }

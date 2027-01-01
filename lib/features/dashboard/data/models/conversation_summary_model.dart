@@ -11,12 +11,12 @@ class ConversationSummaryModel extends ConversationSummary{
   });
   factory ConversationSummaryModel.fromJson(Map<String,dynamic> json){
     return ConversationSummaryModel(
-        conversationId: json['conversationId'],
+        conversationId: json['id'],
         restaurantId: json['restaurantId'],
         restaurantName: json['restaurantName'],
         lastMessage: json['lastMessage'],
-        lastMessageAt: json['lastMessageAt'],
-        readAt: json['readAt']
+        lastMessageAt: DateTime.parse(json['lastMessageAt']),
+        readAt: json['readAt'] == null ? null : DateTime.parse(json['readAt'])
     );
   }
 

@@ -1,4 +1,3 @@
-import 'dart:ffi';
 
 import 'package:dartz/dartz.dart';
 import 'package:reestaurant_app/core/errors/failure.dart';
@@ -19,7 +18,7 @@ class CreateMenuItem extends UseCase<MenuItem,CreateMenuItemParams>{
 class CreateMenuItemParams {
   final String name;
   final String description;
-  final Long price;
+  final num price;
   final int menuCategoryId;
 
   const CreateMenuItemParams({

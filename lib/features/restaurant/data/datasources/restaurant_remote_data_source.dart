@@ -1,3 +1,4 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
 import 'package:reestaurant_app/core/config/app_config.dart';
 import 'package:reestaurant_app/core/utils/app_logger.dart';
 import 'package:dio/dio.dart';
@@ -21,6 +22,7 @@ abstract class RestaurantRemoteDataSource {
       String address,
       String phoneNumber,
       String email,
+      String? imageUrl,
       );
   Future<List<RestaurantModel>> getAllRestaurants();
   Future<RestaurantModel> getRestaurant(int id);
@@ -96,8 +98,8 @@ class RestaurantRemoteDataSourceImpl implements RestaurantRemoteDataSource{
       final token = await secureStorage.getToken();
       final result = await dio.post("",
           data: {
-            'username': name,
-            'restaurantType': restaurantType,
+            'name': name,
+            'restaurantType': restaurantType.name,
             'address': address,
             'phoneNumber': phoneNumber,
             'email': email
@@ -107,7 +109,7 @@ class RestaurantRemoteDataSourceImpl implements RestaurantRemoteDataSource{
             "Authorization": "Bearer $token"
           }
           ));
-      if(result.statusCode== 200 || result.statusCode== 201){
+      if(isSuccess(result.statusCode)){
         return RestaurantModel.fromJson(result.data);
       }else{
         return throw ServerException();
@@ -133,9 +135,7 @@ class RestaurantRemoteDataSourceImpl implements RestaurantRemoteDataSource{
               "Authorization": "Bearer $token"
             }
           ));
-      if(response.statusCode == 200 ||
-          response.statusCode == 202 ||
-          response.statusCode == 204){
+      if(isSuccess(response.statusCode)){
         return;
       }else{
         throw ServerException();
@@ -157,10 +157,10 @@ class RestaurantRemoteDataSourceImpl implements RestaurantRemoteDataSource{
       final response = await dio.get("/$id", options: Options(
           headers: {
             "Accept": "application/json",
-            "Authorization": "Bearer $token"
+            if (token != null) "Authorization": "Bearer $token"
           }
       ));
-      if(response.statusCode== 200){
+      if(isSuccess(response.statusCode)){
         return RestaurantModel.fromJson(response.data);
       }else{
         return throw ServerException();
@@ -181,24 +181,26 @@ class RestaurantRemoteDataSourceImpl implements RestaurantRemoteDataSource{
       RestaurantType restaurantType,
       String address,
       String phoneNumber,
-      String email
+      String email,
+      String? imageUrl
       ) async{
         try{
           final token = await secureStorage.getToken();
           final result = await dio.put("/$id",
               data: {
-                'username': name,
-                'restaurantType': restaurantType,
+                'name': name,
+                'restaurantType': restaurantType.name,
                 'address': address,
                 'phoneNumber': phoneNumber,
-                'email': email
+                'email': email,
+                'imageUrl': imageUrl
               },
               options: Options(headers: {
                 "Accept": "application/json",
                 "Authorization": "Bearer $token"
               }
               ));
-          if(result.statusCode== 200){
+          if(isSuccess(result.statusCode)){
             return RestaurantModel.fromJson(result.data);
           }else{
             return throw ServerException();

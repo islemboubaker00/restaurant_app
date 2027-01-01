@@ -1,3 +1,4 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
 import 'package:reestaurant_app/core/config/app_config.dart';
 import 'package:reestaurant_app/core/utils/app_logger.dart';
 import 'package:dio/dio.dart';
@@ -29,7 +30,7 @@ class DashboardRemoteDataSourceImpl implements DashboardRemoteDataSource{
         "Authorization": "Bearer $token"
       }));
       logDebug(response.statusCode);
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (isSuccess(response.statusCode)) {
         return DashboardModel.fromJson(response.data);
       } else {
         return throw ServerException();

@@ -1,3 +1,4 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
 import 'package:reestaurant_app/core/config/app_config.dart';
 import 'package:reestaurant_app/core/utils/app_logger.dart';
 import 'dart:convert';
@@ -38,7 +39,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource{
         "Accept": "application/json",
         "Authorization": "Bearer $token"
       }));
-      if(response.statusCode == 200) {
+      if(isSuccess(response.statusCode)) {
         return UserModel.fromJson(response.data);
       }else{
         return throw ServerException();
@@ -70,7 +71,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource{
         "Content-Type": "application/json",
         "Accept": "application/json"}));
       logDebug(response.statusCode);
-      if(response.statusCode == 200) {
+      if(isSuccess(response.statusCode)) {
         final data = response.data;
         await secureStorage.saveToken(data['token']);
         return UserModel.fromJson(data["userResponse"]);
@@ -99,7 +100,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource{
           'password': mdp
         });
       logDebug(response.statusCode);
-      if(response.statusCode == 200) {
+      if(isSuccess(response.statusCode)) {
         return UserModel.fromJson(response.data);
       }else{
         return throw ServerException();

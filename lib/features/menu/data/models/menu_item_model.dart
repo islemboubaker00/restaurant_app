@@ -1,3 +1,5 @@
+import 'package:reestaurant_app/core/utils/json_parsing.dart';
+import 'package:reestaurant_app/features/order/data/models/order_item_model.dart';
 import 'package:reestaurant_app/features/menu/domain/entities/menu_item.dart';
 
 class MenuItemModel extends MenuItem {
@@ -15,11 +17,11 @@ class MenuItemModel extends MenuItem {
     return MenuItemModel(
       id: json['id'],
       name: json['name'],
-      description: json['description'],
+      description: json['description'] ?? '',
       price: json['price'],
       imageUrl: json['imageUrl'],
       isAvailable: json['isAvailable'],
-      orderItems: json['orderItems'],
+      orderItems: parseList(json['orderItems'], OrderItemModel.fromJson),
     );
   }
   Map<String, dynamic> toJson() {

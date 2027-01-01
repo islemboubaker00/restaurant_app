@@ -19,6 +19,7 @@ abstract class RestaurantRepository {
       String address,
       String phoneNumber,
       String email,
+      String? imageUrl,
       );
   Future<Either<Failure,List<Restaurant>>> getAllRestaurants();
   Future<Either<Failure,Restaurant>> getRestaurant(int id);
