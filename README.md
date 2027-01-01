@@ -1,4 +1,4 @@
-# reestaurant_app
+# Seatly
 
 A new Flutter project.
 

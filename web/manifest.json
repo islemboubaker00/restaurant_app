@@ -1,6 +1,6 @@
 {
-    "name": "reestaurant_app",
-    "short_name": "reestaurant_app",
+    "name": "Seatly",
+    "short_name": "Seatly",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
