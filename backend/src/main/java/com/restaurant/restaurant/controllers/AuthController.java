@@ -1,0 +1,39 @@
+package com.restaurant.restaurant.controllers;
+
+import com.restaurant.restaurant.dtos.request.auth.LoginRequest;
+import com.restaurant.restaurant.dtos.request.auth.RegisterRequest;
+import com.restaurant.restaurant.dtos.response.auth.LoginResponse;
+import com.restaurant.restaurant.dtos.response.user.UserResponse;
+import com.restaurant.restaurant.services.UserService;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final UserService userService;
+    @PostMapping("/register")
+    public ResponseEntity<UserResponse> register(
+            @Valid @RequestBody RegisterRequest request
+    ) {
+        return ResponseEntity.ok(
+                userService.register(request)
+        );
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest request
+    ) {
+        return ResponseEntity.ok(
+                userService.login(request)
+        );
+    }
+}
