@@ -2,6 +2,10 @@
 
 A restaurant app for reserving tables and ordering food, with a Flutter client and its own Spring Boot backend.
 
+| Home | Menu | Reservation | Restaurant owner | Admin |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Home screen with restaurants](screenshots/home.png) | ![Restaurant menu](screenshots/menu.png) | ![Booking a table](screenshots/reservation.png) | ![Owner dashboard with reservations and orders](screenshots/owner.png) | ![Admin page with restaurant requests](screenshots/admin.png) |
+
 ## Features
 
 **Guests and customers**
