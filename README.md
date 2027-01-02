@@ -1,42 +1,86 @@
 # Seatly
 
-A new Flutter project.
+A restaurant app for reserving tables and ordering food, with a Flutter client and its own Spring Boot backend.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+**Guests and customers**
+- Browse and search restaurants and view their menus
+- Sign up to reserve tables, order food and save favorites
+- See their own reservations and orders
+- Apply to register a restaurant
 
-A few resources to get you started if this is your first Flutter project:
+**Restaurant owners**
+- See all reservations and orders in one overview
+- Accept or reject reservations
+- Accept or decline orders and mark them as prepared or delivered
+- Edit the restaurant profile, menu categories and menu items
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+**Admins**
+- Accept or reject restaurant requests
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Tech stack
 
-## Configuration
+| Part | Technologies |
+|---|---|
+| App | Flutter, Dart, Riverpod, go_router, Dio |
+| Backend | Java 21, Spring Boot, Spring Security, Spring Data JPA, MapStruct |
+| Database | PostgreSQL 17 with Docker Compose |
+| Login | JWT, BCrypt password hashing |
 
-The backend address defaults to `http://localhost:8080`. Override it at build time:
+## Architecture
 
-```sh
-flutter run --dart-define=API_BASE_URL=https://api.example.com
+The app follows Clean Architecture. Features are split into three layers, and Riverpod provides the dependencies:
+
+```text
+lib/
+├── core/            config, errors, navigation, network, storage, theme
+└── features/
+    └── reservation/
+        ├── data/          data sources, models, repository implementations
+        ├── domain/        entities, repository interfaces, use cases
+        └── presentation/  notifiers, providers, screens, widgets
 ```
 
-On the Android emulator, `localhost` is the emulator itself. Use
-`--dart-define=API_BASE_URL=http://10.0.2.2:8080` to reach a backend on your computer.
+The backend is a REST API built from controllers, services and repositories, with DTOs and central error handling. Access depends on the role: customer, restaurant or admin.
 
-Release builds only accept `https` addresses (except localhost).
+## Security
 
-## Backend
+- The app keeps the login token in secure storage
+- Release builds only accept `https` addresses (except localhost)
+- The JWT signing key is read from the environment and is not stored in the repository
 
-The Spring Boot backend is in `backend/`. It needs Java 21 and Docker (for PostgreSQL).
+## Getting started
 
-1. Start the database: `cd backend && docker compose up -d`
-2. Create a signing key once: `openssl rand -base64 32`
-3. Open `backend/` in IntelliJ, set `JWT_SECRET` to that key in the run configuration's
-   environment variables, and run `RestaurantApplication`.
+You need the Flutter SDK, Java 21 and Docker.
 
-`JWT_SECRET` is required and must stay out of git. `DB_URL`, `DB_USERNAME` and
-`DB_PASSWORD` override the local database defaults.
+### 1. Backend
+
+```sh
+cd backend
+docker compose up -d
+openssl rand -base64 32   # creates a signing key
+```
+
+Open `backend/` in IntelliJ and add a run configuration of type **Application** with the main class `com.restaurant.restaurant.RestaurantApplication`. Set `JWT_SECRET` to that key in its environment variables, then run it.
+
+`DB_URL`, `DB_USERNAME` and `DB_PASSWORD` override the local database defaults.
+
+### 2. App
+
+```sh
+flutter pub get
+flutter run
+```
+
+The app connects to `http://localhost:8080` by default. On the Android emulator, use:
+
+```sh
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
+```
+
+## Author
+
+**Islem Boubaker** – [github.com/islemboubaker00](https://github.com/islemboubaker00)
+
+© 2027 Islem Boubaker. All rights reserved.
